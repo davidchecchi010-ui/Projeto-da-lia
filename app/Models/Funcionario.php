@@ -14,5 +14,6 @@ class Funcionario extends Model
         'email',
         'telefone',
         'cargo',
+        
     ];
 }

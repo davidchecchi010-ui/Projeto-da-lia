@@ -2,23 +2,31 @@
 
 namespace App\Models;
 
-use Carbon\Traits\Timestamp;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Cardapio extends Model
 {
     protected $table = 'cardapio';
+
     public $timestamps = false;
+
     protected $fillable = [
         'data',
         'departamento',
         'data_admissao',
     ];
 
-
-    public function produtos()
+    protected function casts(): array
     {
-        return $this->belongsTo(Produto::class, 'item_cardapios', 'cardapio_id', 'produto_id');
+        return [
+            'data' => 'date',
+            'data_admissao' => 'date',
+        ];
+    }
+
+    public function produtos(): BelongsToMany
+    {
+        return $this->belongsToMany(Produto::class, 'item_cardapios', 'cardapio_id', 'produto_id');
     }
 }

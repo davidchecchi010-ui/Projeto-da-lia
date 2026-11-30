@@ -2,45 +2,86 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Admins;
+use App\Models\Usuario;
 use App\Models\usuarioToken;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\Admins;
-use Carbon\Carbon;
 
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
-   
-   public function handle(Request $request, Closure $next): Response
-        {
-           
-            if($request->has('token') && $request->has('usuario_id')){
-               
-             $token = usuarioToken::Where('usuario_id', $request->usuario_id)
-            ->where('token', $request->token)
-            ->where('valido_ate', '>', Carbon::now())
-            ->first();
-                if($token){
+    public function handle(Request $request, Closure $next): Response
+    {
+        $usuario = $request->is('api/*')
+            ? $this->usuarioApi($request)
+            : $this->usuarioWeb($request);
 
-                    $admin = Admins::where('usuario_id','=', $request->usuario_id)->first();
-                    if($admin){
-                    return $next($request);
-                    }else{
-                        return response()->json(['message' => 'Usuario não é admin', 'erro' => 's'],200);
-                    }
-                }
-                return response()->json(['message' => 'Token invalido ou expirado', 'erro' => 's'],200 );
-
-        }else{
-            return response()->json(['message' => 'Token não fornecido', 'erro' => 's'],200);
-         }
-
-           
+        if (! $usuario) {
+            return $this->naoAutorizado($request);
         }
+
+        $request->attributes->set('usuario', $usuario);
+
+        if (! Admins::where('usuario_id', $usuario->id)->exists()) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Usuario não é admin',
+                    'erro' => 's',
+                ], 403);
+            }
+
+            abort(403);
+        }
+
+        return $next($request);
+    }
+
+    private function usuarioApi(Request $request): ?Usuario
+    {
+        $token = $request->bearerToken() ?? $request->input('token');
+
+        if (! is_string($token) || $token === '') {
+            return null;
+        }
+
+        $tokenUsuario = usuarioToken::where('token', $token)
+            ->where('valido_ate', '>', now())
+            ->first();
+
+        return $tokenUsuario?->usuario;
+    }
+
+    private function usuarioWeb(Request $request): ?Usuario
+    {
+        $usuarioId = $request->cookie('usuario_id');
+        $token = $request->cookie('token');
+
+        if (! is_numeric($usuarioId) || ! is_string($token) || $token === '') {
+            return null;
+        }
+
+        $tokenValido = usuarioToken::where('usuario_id', $usuarioId)
+            ->where('token', $token)
+            ->where('valido_ate', '>', now())
+            ->exists();
+
+        return $tokenValido ? Usuario::find($usuarioId) : null;
+    }
+
+    private function naoAutorizado(Request $request): Response
+    {
+        if ($request->is('api/*')) {
+            return response()->json([
+                'message' => 'Token não fornecido ou inválido',
+                'erro' => 's',
+            ], 401);
+        }
+
+        Cookie::expire('usuario_id');
+        Cookie::expire('token');
+
+        return redirect()->route('login');
+    }
 }

@@ -10,7 +10,7 @@ class Produto extends Model
 
     protected $fillable = [
         'nome_produto',
-        'quatidade_estoque',
+        'quantidade_estoque',
         'unidade_medida',
         'data_validade',
     ];

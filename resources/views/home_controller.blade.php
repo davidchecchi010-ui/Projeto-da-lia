@@ -69,13 +69,34 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('refeitorio') }}">Refeitório</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('sobre') }}">Sobre</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('contato') }}">Contato</a></li>
-                    <li class="nav-item ms-lg-2"><a class="btn btn-sesi px-3 py-2" href="{{ route('login') }}">Entrar</a></li>
+                    <li class="nav-item ms-lg-2">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="btn btn-sesi px-3 py-2" type="submit">Sair</button>
+                        </form>
+                    </li>
                 </ul>
             </div>
         </div>
     </nav>
 
     <main>
+        <section class="container pt-4">
+            <div class="alert alert-success mb-0">
+                Bem-vindo, {{ $usuario->nome }}!
+            </div>
+            @if ($ehAdmin)
+                <div class="alert alert-warning mt-3 mb-0" id="area-admin">
+                    Área do administrador.
+                    <a href="{{ route('funcionario') }}">Cadastro de funcionários</a>
+                </div>
+            @else
+                <div class="alert alert-info mt-3 mb-0" id="area-usuario">
+                    Você está acessando a conta como usuário.
+                </div>
+            @endif
+        </section>
+
         <section class="hero">
             <div class="container">
                 <div class="hero-copy">

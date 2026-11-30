@@ -2,13 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\usuarioToken;
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\UsuarioToken;
-use Illuminate\Support\Facades\Hash;
-use App\Models\Usuario;
-use Carbon\Carbon;
 
 class LoginApiMiddleware
 {
@@ -19,20 +17,19 @@ class LoginApiMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if($request->has('token') && $request->has('usuario_id')){
-            $token = UsuarioToken::where('usuario_id', $request->usuario_id)
+        if ($request->has('token') && $request->has('usuario_id')) {
+            $token = usuarioToken::where('usuario_id', $request->usuario_id)
                 ->where('token', $request->token)
                 ->where('valido_ate', '>', Carbon::now())
                 ->first();
-                if($token){
-                    return $next($request);
-                }
+            if ($token) {
+                return $next($request);
+            }
 
-         return $next($request);
-        }else{
+            return $next($request);
+        } else {
             return response()->json(['message' => 'Token não fornecido', 'erro' => 's'], 200);
         }
 
-       
     }
 }

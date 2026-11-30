@@ -1,58 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📱 Aplicativo Mobile
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 📌 Sobre o projeto
 
-## About Laravel
+Aplicativo mobile desenvolvido em React Native com o objetivo de consumir uma API REST para autenticação e gerenciamento de dados.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🎯 Objetivo (MVP)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* Realizar cadastro de usuários
+* Autenticar usuário (login)
+* Armazenar token localmente
+* Consumir dados da API
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🚀 Tecnologias utilizadas
 
-## Learning Laravel
+* React Native
+* Expo
+* Axios
+* AsyncStorage
+* React Navigation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 📲 Funcionalidades
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* Tela de Login
+* Tela de Cadastro
+* Validação de usuário
+* Consumo de API (GET, POST, PUT, DELETE)
+* Persistência de dados com AsyncStorage
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## ⚙️ Como executar o projeto
 
 ```bash
-composer require laravel/boost --dev
+# Clonar repositório
+git clone https://github.com/seu-usuario/app-mobile
 
-php artisan boost:install
+# Acessar pasta
+cd app-mobile
+
+# Instalar dependências
+npm install
+
+# Iniciar projeto
+npx expo start
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-## Contributing
+## 🔌 Integração com API
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+O aplicativo mobile do Refeitório SESI se comunica com uma API REST desenvolvida em Laravel, responsável por receber as requisições, processar os dados e realizar a comunicação com o banco de dados.
 
-## Code of Conduct
+A integração permite que o aplicativo realize cadastro, login e consulta de informações dos usuários. Para realizar essas operações, é utilizada a biblioteca Axios, que facilita o envio e recebimento de dados entre o aplicativo e o servidor.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 🔗 Endpoints utilizados
 
-## Security Vulnerabilities
+| Método | Endpoint | Funcionalidade |
+|---|---|---|
+| POST | `/login` | Autenticação do usuário |
+| POST | `/register` | Cadastro de novos usuários |
+| GET | `/user` | Consulta dos dados do usuário autenticado |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 🔐 Autenticação
 
-## License
+Após realizar o login, o aplicativo recebe um token de autenticação da API. Esse token é armazenado localmente utilizando AsyncStorage e enviado nas requisições que necessitam de autenticação, permitindo o acesso às informações do usuário.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 📡 Comunicação
+
+As requisições são realizadas utilizando Axios, permitindo que o aplicativo envie dados para a API e receba respostas do servidor. A comunicação possibilita integrar as funcionalidades mobile com o sistema web do Refeitório SESI.
+
+📬 **Documentação da API:** [Acessar documentação no Postman](https://davidchecchi010-6099520.postman.co/workspace/David's-Workspace~22abc4f9-3d30-4154-8809-343ff2f63c2c/request/58957670-a4410969-967d-4d9f-8827-7471effb433c?action=share&creator=58957670)
+
+
+👉 Endpoints utilizados:
+
+A API do sistema Refeitório SESI possui endpoints responsáveis pelo cadastro, autenticação e consulta de usuários.
+
+Retorna as informações do usuário autenticado, utilizando o token de acesso.
+
+📌 POST — Login
+
+Responsável por autenticar o usuário, verificando suas credenciais e permitindo o acesso ao sistema.
+
+📌 POST — Register
+
+Responsável por receber os dados do usuário e realizar seu cadastro no banco de dados.
+
+📌 GET — User
+
+Responsável por retornar os dados do usuário autenticado, permitindo consultar suas informações por meio da API.
+
+As requisições são realizadas utilizando Axios, e o token de autenticação é armazenado localmente por meio do AsyncStorage
+
+📬 Documentação completa da API:
+👉 [https://davidchecchi010-6099520.postman.co/workspace/David's-Workspace~22abc4f9-3d30-4154-8809-343ff2f63c2c/request/58957670-a4410969-967d-4d9f-8827-7471effb433c?action=share&creator=58957670]
+
+## 📂 Estrutura do projeto
+
+
+app-mobile/
+│
+├── src/
+│   ├── components/
+│   │   └── Componentes reutilizáveis
+│   │
+│   ├── screens/
+│   │   ├── LoginScreen.js
+│   │   ├── CadastroScreen.js
+│   │   └── HomeScreen.js
+│   │
+│   ├── services/
+│   │   └── api.js
+│   │
+│   ├── routes/
+│   │   └── Rotas de navegação
+│   │
+│   └── storage/
+│       └── Armazenamento local
+│
+├── App.js
+├── package.json
+└── README.md
+
+## 📄 Documentação completa
+
+* 📘 Documentação: [file:///C:/Users/46263492856/Downloads/Documento%20sem%20t%C3%ADtulo%20(6).pdf]
+* 📬 API (Postman): [https://davidchecchi010-6099520.postman.co/workspace/David's-Workspace~22abc4f9-3d30-4154-8809-343ff2f63c2c/request/58957670-a4410969-967d-4d9f-8827-7471effb433c?action=share&creator=58957670]
+* 🎨 Protótipo (Figma): [https://www.figma.com/files/team/1686354362136123843/recents-and-sharing/recently-viewed?fuid=1686354360662241216]
+* 📊 Trello: [https://trello.com/b/b7YEBCvZ/copan]
+
+## 👨‍💻 Autor
+
+David Checchi
