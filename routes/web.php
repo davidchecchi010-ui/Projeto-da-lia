@@ -21,6 +21,8 @@ Route::get('/login', [LoginController::class, 'mostrarlogin'])->name('login');
 Route::post('/login', [LoginController::class, 'autenticar'])
     ->middleware('throttle:5,1')
     ->name('login.store');
+Route::get('/funcionario/{usuario}', [LoginController::class, 'mostrarloginUsuario'])
+    ->name('login.funcionario');
 Route::post('/cadastro', [CadastroUsuarioController::class, 'cadastrar'])
     ->middleware('throttle:5,1')
     ->name('cadastro.store');
@@ -54,17 +56,12 @@ Route::middleware(LoginFuncionario::class)->group(function () {
     Route::get('/teste', [TesteController::class, 'mostrarteste'])->name('teste');
 });
 
-Route::get('/funcionario', [FuncionarioController::class, 'index'])
-    ->middleware(AdminMiddleware::class)
-    ->name('funcionario');
-
 Route::middleware(AdminMiddleware::class)->group(function () {
+    Route::redirect('/funcionario', '/funcionarios')->name('funcionario');
     Route::get('/funcionarios', [FuncionarioController::class, 'index'])
         ->name('funcionarios.index');
     Route::resource('funcionarios', FuncionarioController::class)->except(['index']);
-    Route::get('/cadastro_funcionario', fn () => redirect()->route('funcionarios.create'))
-        ->name('cadastro_funcionario');
+    Route::get('/cadastro_funcionario', fn () => redirect()->route('funcionarios.create'))->name('cadastro_funcionario');
+    Route::get('/editar_funcionario/{funcionario}', [FuncionarioController::class, 'edit'])
+        ->name('funcionarios.edit.legacy');
 });
-Route::get('cadastro_funcionario', [FuncionarioController::class, 'cadastro_fornecedor.html'])
-    ->middleware(AdminMiddleware::class)
-    ->name('cadastro_funcionario');

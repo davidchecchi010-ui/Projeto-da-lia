@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Admins;
+use App\Models\Funcionario;
 use App\Models\Usuario;
 use App\Models\usuarioToken;
 use Illuminate\Contracts\View\View;
@@ -16,6 +18,16 @@ class LoginController extends Controller
     public function mostrarlogin(): View
     {
         return view('login');
+    }
+
+    public function mostrarloginUsuario(Usuario $usuario): View
+    {
+        return view('login', [
+            'usuarioSelecionado' => $usuario,
+            'funcionarioSelecionado' => Funcionario::query()
+                ->where('email', $usuario->email)
+                ->first(),
+        ]);
     }
 
     public function autenticar(Request $request): RedirectResponse
@@ -44,7 +56,11 @@ class LoginController extends Controller
             'valido_ate' => now()->addMinutes($duracao),
         ]);
 
-        return redirect()->route('home')
+        $rotaInicial = Admins::where('usuario_id', $usuario->id)->exists()
+            ? 'funcionarios.index'
+            : 'home';
+
+        return redirect()->route($rotaInicial)
             ->withCookie(cookie('usuario_id', (string) $usuario->id, $duracao, '/', null, $request->isSecure(), true, false, 'lax'))
             ->withCookie(cookie('token', $token->token, $duracao, '/', null, $request->isSecure(), true, false, 'lax'));
     }

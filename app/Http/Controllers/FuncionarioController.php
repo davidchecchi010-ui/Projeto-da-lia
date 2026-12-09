@@ -6,6 +6,8 @@ use App\Models\Funcionario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class FuncionarioController extends Controller
@@ -28,10 +30,12 @@ class FuncionarioController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $funcionario = Funcionario::create($this->dadosValidados($request));
+        $dados = $this->dadosValidados($request);
+        $this->salvarFoto($dados, $request);
+        Funcionario::create($dados);
 
         return redirect()
-            ->route('funcionarios.show', $funcionario)
+            ->route('funcionarios.index')
             ->with('status', 'Funcionário cadastrado com sucesso.');
     }
 
@@ -51,33 +55,62 @@ class FuncionarioController extends Controller
 
     public function update(Request $request, Funcionario $funcionario): RedirectResponse
     {
-        $funcionario->update($this->dadosValidados($request));
+        $dados = $this->dadosValidados($request, $funcionario);
+        $fotoAnterior = $funcionario->foto;
+        $this->salvarFoto($dados, $request);
+        $funcionario->update($dados);
+
+        if ($fotoAnterior && $fotoAnterior !== $funcionario->foto) {
+            Storage::disk('public')->delete($fotoAnterior);
+        }
 
         return redirect()
-            ->route('funcionarios.show', $funcionario)
+            ->route('funcionarios.index')
             ->with('status', 'Funcionário atualizado com sucesso.');
     }
 
     public function destroy(Funcionario $funcionario): RedirectResponse
     {
+        $foto = $funcionario->foto;
         $funcionario->delete();
 
+        if ($foto) {
+            Storage::disk('public')->delete($foto);
+        }
+
         return redirect()
-            ->route('funcionario')
+            ->route('funcionarios.index')
             ->with('status', 'Funcionário excluído com sucesso.');
     }
 
     /**
-     * @return array{nome: string, email: string, telefone: string, cargo: string}
+     * @return array{nome: string, email: string, telefone: string, cargo: string, cpf: ?string, departamento: ?string, salario: ?string, data_admissao: ?string, foto?: mixed}
      */
-    private function dadosValidados(Request $request): array
+    private function dadosValidados(Request $request, ?Funcionario $funcionario = null): array
     {
         return $request->validate([
             'nome' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('funcionario', 'email')->ignore($funcionario)],
             'telefone' => ['required', 'string', 'max:20'],
             'cargo' => ['required', 'string', 'max:100'],
+            'cpf' => ['nullable', 'string', 'max:14', Rule::unique('funcionario', 'cpf')->ignore($funcionario)],
+            'departamento' => ['nullable', 'string', 'max:100'],
+            'salario' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'data_admissao' => ['nullable', 'date'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    private function salvarFoto(array &$dados, Request $request): void
+    {
+        unset($dados['foto']);
+
+        if ($request->hasFile('foto')) {
+            $dados['foto'] = $request->file('foto')->store('funcionarios', 'public');
+        }
     }
 
     public function salvar_funcionario(Request $request)
@@ -139,5 +172,6 @@ class FuncionarioController extends Controller
             'message' => 'Funcionário deletado com sucesso',
             'erro' => 'n',
         ]);
+
     }
 }
